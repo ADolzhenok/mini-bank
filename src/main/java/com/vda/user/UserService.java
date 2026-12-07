@@ -34,9 +34,8 @@ public class UserService {
     }
 
     public List<User> findAllUsers(Session session){
-        List<User> users = session
+        return session
                 .createQuery("FROM User u JOIN FETCH u.accountList", User.class).getResultList();
-        return users;
     }
 
     private boolean validLogin(String login){
@@ -44,11 +43,7 @@ public class UserService {
     }
 
     public User findUserById(Session session, int userId){
-        User user = session.find(User.class, userId);
-
-        if (user == null){
-            throw new IllegalStateException("The user doesn't exist with this id");
-        }
-        return user;
+        return Optional.ofNullable(session.find(User.class, userId))
+                .orElseThrow(() -> new IllegalStateException("The user doesn't exist with this id"));
     }
 }
